@@ -271,7 +271,7 @@ class Editor(NestedData):
     """
 
     Action = Action
-    version = "3.1.1"
+    version = "3.1.2"
 
     # ------------------------------------------------------------------
     # Constructor
