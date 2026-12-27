@@ -524,7 +524,7 @@ class SearchPaneOptions:
 # ---------------------------------------------------------------------------
 
 
-def _build_criteria_clause(crit: Dict[str, Any]) -> Optional[ClauseElement]:
+def _build_criteria_clause(crit: Dict[str, Any], host: Editor) -> Optional[ClauseElement]:
     """Build a single SQLAlchemy clause element from a SearchBuilder criterion.
 
     Handles all condition types supported by the DataTables SearchBuilder
@@ -565,6 +565,9 @@ def _build_criteria_clause(crit: Dict[str, Any]) -> Optional[ClauseElement]:
         val2 is None or val2 == "" or (isinstance(val2, (list, str)) and len(val2) == 0)
     ):
         return None
+
+    # This will raise an error if the field isn't configured on the host instance
+    field: Field = host.field(field_col)
 
     def _is_date_type(t: str) -> bool:
         return any(dt in t for dt in ("date", "moment", "luxon"))
@@ -630,7 +633,7 @@ def _build_criteria_clause(crit: Dict[str, Any]) -> Optional[ClauseElement]:
     return None
 
 
-def _build_group_clause(sb_data: Dict[str, Any]) -> Optional[ClauseElement]:
+def _build_group_clause(sb_data: Dict[str, Any], host: Editor) -> Optional[ClauseElement]:
     """Recursively build a SQLAlchemy clause from a SearchBuilder group node.
 
     A group node has a ``criteria`` list (which may contain further groups or
@@ -652,9 +655,9 @@ def _build_group_clause(sb_data: Dict[str, Any]) -> Optional[ClauseElement]:
 
         if "criteria" in crit:
             # Nested group — recurse
-            clause = _build_group_clause(crit)
+            clause = _build_group_clause(crit, host)
         elif "condition" in crit and ("value1" in crit or crit.get("condition") in ("null", "!null")):
-            clause = _build_criteria_clause(crit)
+            clause = _build_criteria_clause(crit, host)
 
         if clause is not None:
             clauses.append(clause)
@@ -667,7 +670,7 @@ def _build_group_clause(sb_data: Dict[str, Any]) -> Optional[ClauseElement]:
     return sa.and_(*clauses)
 
 
-def construct_search_builder_query(stmt: sa.Select, sb_data: Any) -> sa.Select:
+def construct_search_builder_query(stmt: sa.Select, sb_data: Any, host: Editor) -> sa.Select:
     """Construct SQLAlchemy WHERE conditions from SearchBuilder criteria data.
 
     Recursively processes SearchBuilder criteria and adds a single combined
@@ -728,7 +731,7 @@ def construct_search_builder_query(stmt: sa.Select, sb_data: Any) -> sa.Select:
     if not sb_data:
         return stmt
 
-    top_clause = _build_group_clause(sb_data)
+    top_clause = _build_group_clause(sb_data, host)
     if top_clause is not None:
         stmt = stmt.where(top_clause)
 

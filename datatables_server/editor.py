@@ -1327,10 +1327,11 @@ class Editor(NestedData):
                         stmt = stmt.where(cond)
 
             # ---- SearchBuilder ----------------------------------------------
+            print("search_builder:", type(http.search_builder), repr(http.search_builder))
             if http and http.search_builder and http.search_builder.get("criteria"):
                 from .search_pane_options import construct_search_builder_query
 
-                stmt = construct_search_builder_query(stmt, http.search_builder)
+                stmt = construct_search_builder_query(stmt, http.search_builder, self)
 
             # ---- Specific IDs refresh (from client-side) --------------------
             if http and http.ids:
@@ -2244,7 +2245,7 @@ class Editor(NestedData):
             from .search_pane_options import construct_search_builder_query
 
             filtered = True
-            stmt = construct_search_builder_query(stmt, http.search_builder)
+            stmt = construct_search_builder_query(stmt, http.search_builder, self)
 
         # ---- ColumnControl --------------------------------------------------
         stmt = column_control_ssp(self, stmt, http)
