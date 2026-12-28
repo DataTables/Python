@@ -1327,7 +1327,6 @@ class Editor(NestedData):
                         stmt = stmt.where(cond)
 
             # ---- SearchBuilder ----------------------------------------------
-            print("search_builder:", type(http.search_builder), repr(http.search_builder))
             if http and http.search_builder and http.search_builder.get("criteria"):
                 from .search_pane_options import construct_search_builder_query
 
