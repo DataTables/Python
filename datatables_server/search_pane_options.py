@@ -549,12 +549,10 @@ def _build_criteria_clause(crit: Dict[str, Any], host: Editor) -> Optional[Claus
         ``None`` if the criterion is incomplete / unsupported.
     """
     condition: str = crit.get("condition", "")
-    field_col: str = crit.get("origData", "")
+    field_name: str = crit.get("origData", "")
     val1: Any = crit.get("value1")
     val2: Any = crit.get("value2")
     crit_type: str = crit.get("type", "")
-
-    col = sa.column(field_col)
 
     # Guard: skip criteria that are missing required values
     if condition not in ("null", "!null") and (
@@ -567,7 +565,11 @@ def _build_criteria_clause(crit: Dict[str, Any], host: Editor) -> Optional[Claus
         return None
 
     # This will raise an error if the field isn't configured on the host instance
-    field: Field = host.field(field_col)
+    field: Field = host.field(field_name)
+
+    # Get the column db name from the http name that was submitted. Often the
+    # same, but not always.
+    col = sa.column(field.db_field())
 
     def _is_date_type(t: str) -> bool:
         return any(dt in t for dt in ("date", "moment", "luxon"))
