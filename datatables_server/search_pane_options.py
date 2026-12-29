@@ -569,7 +569,7 @@ def _build_criteria_clause(crit: Dict[str, Any], host: Editor) -> Optional[Claus
 
     # Get the column db name from the http name that was submitted. Often the
     # same, but not always.
-    col = sa.column(field.db_field())
+    col = sa.literal_column(field.db_field())
 
     def _is_date_type(t: str) -> bool:
         return any(dt in t for dt in ("date", "moment", "luxon"))
